@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>12月17日周四 AI前沿动态</title>
+    <style>
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --bg: #ffffff;
+            --bg-page: #FAF9F6;
+            --text: #1a1a1a;
+            --text-2: #444444;
+            --text-3: #888888;
+            --border: #D9D8D6;
+            --note-bg: #f4eff5;
+            --pill-bg: #EFEDEA;
+            --purple: #660874;
+            --purple-80: #843990;
+            --purple-60: #a36bac;
+            --purple-40: #c29cc8;
+            --purple-20: #e8dce9;
+            --sidebar-w: 220px;
+            --max-w: 740px;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0a0a0a;
+                --bg-page: #0a0a0a;
+                --text: #e5e5e5;
+                --text-2: #aaaaaa;
+                --text-3: #666666;
+                --border: #1e1e1e;
+                --note-bg: #1a111b;
+                --pill-bg: #161412;
+                --purple: #b87cc4;
+                --purple-80: #a06aad;
+                --purple-60: #8a5d96;
+                --purple-40: #6e3f7a;
+                --purple-20: #3d1e45;
+            }
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans SC", sans-serif;
+            background: var(--bg-page);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ========== Particle BG ========== */
+        #particle-bg {
+            position: fixed; top: 0; left: 0;
+            pointer-events: none;
+            z-index: 0;
+            -webkit-mask-image:
+                linear-gradient(to right, black 5%, transparent 25%, transparent 75%, black 95%),
+                linear-gradient(to bottom, black 8%, transparent 30%, transparent 70%, black 92%);
+            -webkit-mask-composite: source-over;
+            mask-image:
+                linear-gradient(to right, black 5%, transparent 25%, transparent 75%, black 95%),
+                linear-gradient(to bottom, black 8%, transparent 30%, transparent 70%, black 92%);
+            mask-composite: add;
+        }
+
+        /* ========== Top Bar ========== */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 48px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+        .topbar-brand {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--purple);
+            letter-spacing: -0.3px;
+        }
+        .topbar-tagline {
+            font-size: 11px;
+            color: var(--text-3);
+            letter-spacing: 0.2px;
+        }
+        .topbar-right {
+            display: flex;
+            gap: 8px;
+        }
+        .topbar-btn {
+            font-size: 12px;
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            color: var(--text-3);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .topbar-btn:hover {
+            color: var(--text);
+            border-color: var(--text-3);
+        }
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 0 8px;
+            height: 28px;
+            margin-right: 4px;
+        }
+        .topbar-search input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12px;
+            color: var(--text);
+            width: 100px;
+            font-family: inherit;
+        }
+        .topbar-search input::placeholder {
+            color: var(--text-3);
+        }
+        .topbar-search .search-icon {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-right: 4px;
+        }
+
+        /* ========== Search Dropdown ========== */
+        .search-dropdown {
+            position: fixed;
+            top: 52px;
+            right: 32px;
+            width: 440px;
+            max-height: 60vh;
+            overflow-y: auto;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 200;
+        }
+        .search-dropdown.active { display: block; }
+        .search-empty {
+            padding: 20px 16px;
+            font-size: 13px;
+            color: var(--text-3);
+            text-align: center;
+        }
+        .search-result {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .search-result:last-child { border-bottom: none; }
+        .search-result:hover { background: var(--purple-20); }
+        .search-result-date {
+            font-size: 11px;
+            color: var(--text-3);
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .search-result-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .search-result-cat {
+            font-size: 11px;
+            color: var(--purple-80);
+            flex-shrink: 0;
+        }
+
+        /* ========== Page wrapper ========== */
+        .page {
+            max-width: calc(var(--max-w) + var(--sidebar-w) + 80px);
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* --- Header (above layout) --- */
+        .header {
+            padding: 28px 0 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .header-date {
+            font-size: 12px;
+            color: var(--text-3);
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 8px;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            line-height: 1.4;
+            color: var(--text);
+        }
+        .header-sub {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-3);
+        }
+
+        /* --- Summary / Briefing (above layout) --- */
+        .summary {
+            padding: 20px 0 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sum-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--purple);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+        }
+        .sum-cat {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .sum-cat:last-child {
+            margin-bottom: 0;
+        }
+        .sum-cat-name {
+            display: inline-block;
+            background: var(--purple-20);
+            color: var(--purple);
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .sum-item {
+            background: var(--pill-bg);
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 13px;
+            color: var(--text-2);
+            line-height: 1.5;
+        }
+
+        /* ========== Layout (sidebar + content) ========== */
+        .layout {
+            display: flex;
+        }
+
+        /* ========== Sidebar ========== */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            padding: 20px 16px 20px 0;
+            position: sticky;
+            top: 48px;
+            height: calc(100vh - 48px);
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+        }
+        .sidebar::-webkit-scrollbar { width: 0; }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 16px;
+        }
+
+        .nav-details {
+            margin-bottom: 2px;
+        }
+        .nav-details summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+        }
+        .nav-details summary::-webkit-details-marker { display: none; }
+        .nav-details summary::before {
+            content: "\25BE";
+            font-size: 9px;
+            color: var(--text-3);
+            margin-right: 5px;
+            display: inline-block;
+            transition: transform 0.15s ease;
+        }
+        .nav-details:not([open]) summary::before {
+            transform: rotate(-90deg);
+        }
+        .nav-count {
+            font-size: 10px;
+            color: var(--text-3);
+            font-variant-numeric: tabular-nums;
+            margin-left: auto;
+            padding-left: 4px;
+        }
+
+        .nav-articles {
+            padding-left: 14px;
+            border-left: 1px solid var(--border);
+            margin: 2px 0 12px;
+        }
+        .nav-item {
+            display: block;
+            padding: 3px 8px;
+            font-size: 12px;
+            color: var(--text-3);
+            text-decoration: none;
+            line-height: 1.45;
+            transition: color 0.15s ease;
+        }
+        .nav-item:hover {
+            color: var(--text-2);
+        }
+        .nav-item.active {
+            color: var(--purple);
+            font-weight: 500;
+        }
+
+        /* ========== Main ========== */
+        .main {
+            flex: 1;
+            max-width: var(--max-w);
+            padding: 20px 0 0 24px;
+            min-width: 0;
+        }
+
+        /* --- Section --- */
+        .sec {
+            margin-bottom: 32px;
+            scroll-margin-top: 64px;
+        }
+        .sec-h {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--purple);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        /* --- Card --- */
+        .card {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            scroll-margin-top: 64px;
+            cursor: default;
+        }
+        .card:last-child { border-bottom: none; }
+        .card-h {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text);
+            letter-spacing: -0.2px;
+            margin-bottom: 8px;
+        }
+
+        .ent {
+            font-weight: 500;
+        }
+
+        .card-body {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--text-2);
+        }
+        .card-body strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .card-note {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: var(--note-bg);
+            font-size: 13px;
+            line-height: 1.75;
+            color: var(--text-2);
+            border-radius: 2px;
+        }
+        .note-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--purple-80);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 6px;
+        }
+
+        .card-src {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-3);
+        }
+        .card-src a {
+            color: var(--text-3);
+            text-decoration: none;
+        }
+        .card-src a:hover {
+            color: var(--text);
+        }
+
+        /* ========== Bottom (independent) ========== */
+        .bottom {
+            border-top: 1px solid var(--border);
+            margin-top: 16px;
+            padding: 20px 0 32px;
+        }
+
+        /* --- Issue Navigation --- */
+        .issue-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .issue-nav a {
+            font-size: 13px;
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            color: var(--text-3);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .issue-nav a:hover {
+            color: var(--text);
+            border-color: var(--text-3);
+        }
+
+        /* --- Footer --- */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+        }
+        .footer-copy {
+            font-size: 12px;
+            color: var(--text-3);
+        }
+        .footer-top {
+            font-size: 12px;
+            color: var(--text-3);
+            text-decoration: none;
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            transition: all 0.15s ease;
+        }
+        .footer-top:hover {
+            color: var(--text);
+            border-color: var(--text-3);
+        }
+
+        /* ========== Mobile TOC ========== */
+        .mob-toc {
+            display: none;
+            overflow-x: auto;
+            gap: 0;
+            padding: 0 16px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 48px; z-index: 50;
+            height: 40px;
+            align-items: center;
+        }
+        .mob-toc::-webkit-scrollbar { display: none; }
+        .mob-toc a {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            color: var(--text-3);
+            white-space: nowrap;
+        }
+        .mob-toc a:hover { color: var(--text); }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .mob-toc { display: flex !important; }
+            .main {
+                max-width: 100%;
+                padding: 24px 20px 48px;
+            }
+            .header { padding: 20px 0 16px; }
+            .header h1 { font-size: 20px; }
+        }
+        @media (max-width: 480px) {
+            .main { padding: 20px 16px 40px; }
+            .header { padding: 16px 0 12px; }
+            .header h1 { font-size: 18px; }
+            .card-h { font-size: 15px; }
+            .topbar-tagline { display: none; }
+            .topbar-search { display: none; }
+            .search-dropdown { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particle-bg"></canvas>
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <span class="topbar-brand">AI Daily News</span>
+            <span class="topbar-tagline">Keep Informed with Link-X Capital</span>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-search">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="search" placeholder="搜索新闻..." autocomplete="off">
+            </div>
+            <a href="index.html" class="topbar-btn">往期动态</a>
+            <a href="topics.html" class="topbar-btn">专题报告</a>
+        </div>
+    </div>
+
+    <div class="search-dropdown" id="search-dropdown"></div>
+
+    <!-- Mobile TOC -->
+    <div class="mob-toc" id="mob-toc">
+        <a href="#s-模型前沿">模型前沿</a><a href="#s-产业动态">产业动态</a><a href="#s-算力追踪">算力追踪</a><a href="#s-初创and融资">初创&融资</a><a href="#s-研究关注">研究关注</a>
+    </div>
+
+    <!-- Page wrapper: header + briefing above, sidebar + content below -->
+    <div class="page">
+        <header class="header">
+            <div class="header-date">2026-12-17</div>
+            <h1>Google 发布网络安全模型 Gemini 4 Titanium：驱动 Wiz 智能体并开放部分 Fairwind 参与者使用</h1>
+            <div class="header-sub">20 stories, 24h window</div>
+        </header>
+
+        
+            <div class="summary">
+                <div class="sum-label">Briefing</div>
+                <div class="sum-cat">
+                    <span class="sum-cat-name">模型前沿</span>
+                    <span class="sum-item">Google 发布网络安全模型 Gemini 4 Titanium：驱动 Wiz 智能体并开放部分 Fairwind 参与者使用</span>
+                </div>
+                <div class="sum-cat">
+                    <span class="sum-cat-name">产业动态</span>
+                    <span class="sum-item">Apple 承诺采购约 85 亿美元 Micron 美国产内存：用于自研 5G 调制解调器</span>
+                    <span class="sum-item">报道称 SpaceX 与 Broadcom 开发 Nvidia 替代 AI 芯片：预计 2028 年中投产</span>
+                    <span class="sum-item">AI 编程公司 Replit 收购开源同行 Cline：按人均约 650 万美元支付股票</span>
+                    <span class="sum-item">Claude 新增远程浏览器控制能力：可登录并使用用户凭据操作网页</span>
+                    <span class="sum-item">火山引擎推出 Managed Agents：以一个 API 提供智能体托管服务</span>
+                </div>
+                <div class="sum-cat">
+                    <span class="sum-cat-name">算力追踪</span>
+                    <span class="sum-item">报道称 Apollo 与 Goldman Sachs 洽谈新型结构：支撑 5000 亿美元 Nvidia 芯片融资计划</span>
+                </div>
+                <div class="sum-cat">
+                    <span class="sum-cat-name">初创&融资</span>
+                    <span class="sum-item">合肥景芯集成电路获数亿元天使投资：布局 2.5D/3D 异构集成工艺</span>
+                    <span class="sum-item">Monarch Quantum 获 4000 万美元战略投资：Quantinuum 加码量子光源引擎</span>
+                    <span class="sum-item">多智能体协作平台 All Purpose 获 1.8 亿美元战略投资：NEA 恩颐投资领投</span>
+                    <span class="sum-item">报道称 OpenAI 高管曾讨论春季 IPO，最早 2 月底公开申报材料</span>
+                    <span class="sum-item">数据平台 Databricks 完成 40 亿美元融资：估值 2360 亿美元，年化收入突破 80 亿美元</span>
+                </div>
+                <div class="sum-cat">
+                    <span class="sum-cat-name">研究关注</span>
+                    <span class="sum-item">IQP 量子生成模型实现经典采样：千比特电路匹配训练精度</span>
+                    <span class="sum-item">ResLorB：用非线性低秩分支实现神经元级交互，9B 模型训练损失降低 0.011</span>
+                    <span class="sum-item">360°-JEPA：以潜在预测学习全景几何，旋转后语义保留提升一倍以上</span>
+                    <span class="sum-item">JiT-World：按需生成世界区域，让视频模型与编码智能体协同构建持续演化场景</span>
+                    <span class="sum-item">Embodied-SafeWorld：以 21.6K 危险与安全任务评测具身智能体的人类中心安全</span>
+                </div>
+            </div>
+
+        <div class="layout">
+            <!-- Sidebar -->
+            <nav class="sidebar">
+                <div class="nav-label">Contents</div>
+                
+        <details class="nav-details" open>
+            <summary class="nav-section">
+                <span>模型前沿</span>
+                <span class="nav-count">1</span>
+            </summary>
+            <div class="nav-articles">
+                <a href="#c-模型前沿-0" class="nav-item">Google 发布网络安全模型 Gemini 4 Titanium：驱动…</a>
+            </div>
+        </details>
+        <details class="nav-details" open>
+            <summary class="nav-section">
+                <span>产业动态</span>
+                <span class="nav-count">5</span>
+            </summary>
+            <div class="nav-articles">
+                <a href="#c-产业动态-0" class="nav-item">Apple 承诺采购约 85 亿美元 Micron 美国产内存：用于自研…</a>
+                <a href="#c-产业动态-1" class="nav-item">报道称 SpaceX 与 Broadcom 开发 Nvidia 替代 A…</a>
+                <a href="#c-产业动态-2" class="nav-item">AI 编程公司 Replit 收购开源同行 Cline：按人均约 650…</a>
+                <a href="#c-产业动态-3" class="nav-item">Claude 新增远程浏览器控制能力：可登录并使用用户凭据操作网页</a>
+                <a href="#c-产业动态-4" class="nav-item">火山引擎推出 Managed Agents：以一个 API 提供智能体托…</a>
+            </div>
+        </details>
+        <details class="nav-details" open>
+            <summary class="nav-section">
+                <span>算力追踪</span>
+                <span class="nav-count">1</span>
+            </summary>
+            <div class="nav-articles">
+                <a href="#c-算力追踪-0" class="nav-item">报道称 Apollo 与 Goldman Sachs 洽谈新型结构：支撑…</a>
+            </div>
+        </details>
+        <details class="nav-details" open>
+            <summary class="nav-section">
+                <span>初创&融资</span>
+                <span class="nav-count">6</span>
+            </summary>
+            <div class="nav-articles">
+                <a href="#c-初创and融资-0" class="nav-item">合肥景芯集成电路获数亿元天使投资：布局 2.5D/3D 异构集成工艺</a>
+                <a href="#c-初创and融资-1" class="nav-item">Monarch Quantum 获 4000 万美元战略投资：Quant…</a>
+                <a href="#c-初创and融资-2" class="nav-item">多智能体协作平台 All Purpose 获 1.8 亿美元战略投资：N…</a>
+                <a href="#c-初创and融资-3" class="nav-item">报道称 OpenAI 高管曾讨论春季 IPO，最早 2 月底公开申报材料</a>
+                <a href="#c-初创and融资-4" class="nav-item">数据平台 Databricks 完成 40 亿美元融资：估值 2360 …</a>
+                <a href="#c-初创and融资-5" class="nav-item">云基础设施变更仿真平台 Stag 获 1020 万美元种子轮：部署前推演…</a>
+            </div>
+        </details>
+        <details class="nav-details" open>
+            <summary class="nav-section">
+                <span>研究关注</span>
+                <span class="nav-count">7</span>
+            </summary>
+            <div class="nav-articles">
+                <a href="#c-研究关注-0" class="nav-item">IQP 量子生成模型实现经典采样：千比特电路匹配训练精度</a>
+                <a href="#c-研究关注-1" class="nav-item">ResLorB：用非线性低秩分支实现神经元级交互，9B 模型训练损失降低…</a>
+                <a href="#c-研究关注-2" class="nav-item">360°-JEPA：以潜在预测学习全景几何，旋转后语义保留提升一倍以上</a>
+                <a href="#c-研究关注-3" class="nav-item">JiT-World：按需生成世界区域，让视频模型与编码智能体协同构建持续…</a>
+                <a href="#c-研究关注-4" class="nav-item">Embodied-SafeWorld：以 21.6K 危险与安全任务评测…</a>
+                <a href="#c-研究关注-5" class="nav-item">Overtone：冻结自回归基座并添加不足 0.3% 参数，Qwen4 …</a>
+                <a href="#c-研究关注-6" class="nav-item">Prune to Fuse：把多传感器融合改为全局词元裁剪，匹配预算下准…</a>
+            </div>
+        </details>
+            </nav>
+
+            <!-- Main content -->
+            <div class="main">
+                
+        <section class="sec" id="s-模型前沿">
+            <h2 class="sec-h">模型前沿</h2>
+        <article class="card" id="c-模型前沿-0">
+            <h3 class="card-h"><span class="ent">Google</span> 发布网络安全模型 <span class="ent">Gemini</span> 4 Titanium：驱动 Wiz 智能体并开放部分 Fairwind 参与者使用</h3>
+            <p class="card-body"><span class="ent">Google</span> 发布了 <span class="ent">Gemini</span> 4 系列网络安全模型 <span class="ent">Gemini</span> 4 Titanium，并表示该模型将用于驱动集成在 Wiz 安全单元中的智能体。<span class="ent">Gemini</span> 4 Titanium 还将向 Fairwind 项目的部分参与者开放，该项目用于帮助参与机构保护关键基础设施免受网络攻击。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> <span class="ent">Gemini</span> 4 Titanium 把模型能力直接接入 Wiz 的安全产品，并以关键基础设施保护项目提供有限试点，显示出其商业定位可能集中在专业网络安全智能体。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/briefings/google-unveils-new-cybersecurity-model-gemini-titanium" target="_blank">The Information</a></div>
+        </article>
+        </section>
+        <section class="sec" id="s-产业动态">
+            <h2 class="sec-h">产业动态</h2>
+        <article class="card" id="c-产业动态-0">
+            <h3 class="card-h"><span class="ent">Apple</span> 承诺采购约 85 亿美元 Micron 美国产内存：用于自研 5G 调制解调器</h3>
+            <p class="card-body"><span class="ent">Apple</span> 与 Micron 宣布协议，<span class="ent">Apple</span> 承诺约 85 亿美元采购 Micron 位于弗吉尼亚州 Manassas 工厂生产的内存。这些内存将用于 <span class="ent">Apple</span> 自研的 5G 蜂窝调制解调器，芯片预计于 2028 年开始生产并延续至 2030 年以后。Micron 表示将投入超过 10 亿美元扩建 Manassas 工厂。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 这笔长期采购把美国本土存储产能与 <span class="ent">Apple</span> 自研蜂窝芯片绑定，有助于保障供应链，并为 Micron 的扩产提供明确需求，但实际采购兑现仍取决于后续生产进度。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/briefings/apple-commits-8-5-billion-u-s-made-micron-memory" target="_blank">The Information</a></div>
+        </article>
+        <article class="card" id="c-产业动态-1">
+            <h3 class="card-h">报道称 <span class="ent">SpaceX</span> 与 Broadcom 开发 Nvidia 替代 AI 芯片：预计 2028 年中投产</h3>
+            <p class="card-body">据 Reuters 报道，<span class="ent">SpaceX</span> 正与 Broadcom 开发一款人工智能芯片。该芯片预计于 2028 年中开始生产，并由 Taiwan Semiconductor Manufacturing Company 代工。Broadcom 已为包括 <span class="ent">Anthropic</span> 和 <span class="ent">Google</span> 在内的 AI 模型厂商开发定制 AI 芯片。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> <span class="ent">SpaceX</span> 定制 AI 芯片体现了头部算力使用方探索替代供应来源的诉求，但报道仅披露开发与投产计划，产品规格和实际部署规模仍不明确。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/briefings/spacex-working-nvidia-alternative-broadcom" target="_blank">The Information</a></div>
+        </article>
+        <article class="card" id="c-产业动态-2">
+            <h3 class="card-h">AI 编程公司 <span class="ent">Replit</span> 收购开源同行 Cline：按人均约 650 万美元支付股票</h3>
+            <p class="card-body">据 The Information 报道，<span class="ent">Replit</span> 收购了开源 AI 编程公司 Cline，<span class="ent">Replit</span> 总裁 Michele Catasta 向该媒体确认了交易。<span class="ent">Replit</span> 支付的金额与 Cline 最近 1.1 亿美元估值相差不远，折合以股票形式为 Cline 的 17 名工程师和研究人员支付约人均 650 万美元。报道指出，Cline 的开源模式曾吸引 Salesforce、SAP 等大型企业采用，客户能够在本地运行产品并检查代码中的安全漏洞。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> <span class="ent">Replit</span> 以较高人均价格吸收开源团队，反映 AI 编程市场正从快速复制开源方案转向通过并购控制技术、团队和产品路线。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/articles/replit-buys-small-coding-rival-paying-6-5-million-per-employee" target="_blank">The Information</a></div>
+        </article>
+        <article class="card" id="c-产业动态-3">
+            <h3 class="card-h"><span class="ent">Claude</span> 新增远程浏览器控制能力：可登录并使用用户凭据操作网页</h3>
+            <p class="card-body"><span class="ent">Claude</span> 现在可以控制远程浏览器，并使用用户凭据完成登录。作者指出，智能体浏览能力即将与机器人防护机制及基于 IP 的安全策略发生碰撞。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 远程浏览器与凭据登录将 <span class="ent">Claude</span> 的智能体能力从生成内容扩展到执行网页任务，同时也会直接触及网站反自动化和网络安全边界。</div>
+            <div class="card-src"><a href="https://martinalderson.com/posts/anthropic-has-a-new-remote-browser-in-claude" target="_blank">Martin Alderson</a></div>
+        </article>
+        <article class="card" id="c-产业动态-4">
+            <h3 class="card-h">火山引擎推出 Managed Agents：以一个 API 提供智能体托管服务</h3>
+            <p class="card-body">火山引擎展示 Managed Agents，将智能体托管能力封装在一个 API 中。机器之心此前采访火山引擎时获得的数据显示，已有企业一天调用超过 200 万个 Agent。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 统一托管接口瞄准企业智能体规模化运行中的部署与管理需求，超高调用量也表明 Agent 基础设施正在形成独立于底层模型的产品层。</div>
+            <div class="card-src"><a href="http://mp.weixin.qq.com/s?__biz=MzA3MzI4MjgzMw%3D%3D&mid=2651081103&idx=1&sn=e8fb054b654d0b4080d73bd880194be8&chksm=853c7f79e60734b65fc95be219ba9d2f22dfef7e1d9df76fe7c6a967dfe4c00d8c94c6c185c0&scene=0&xtrack=1" target="_blank">机器之心</a></div>
+        </article>
+        </section>
+        <section class="sec" id="s-算力追踪">
+            <h2 class="sec-h">算力追踪</h2>
+        <article class="card" id="c-算力追踪-0">
+            <h3 class="card-h">报道称 Apollo 与 Goldman Sachs 洽谈新型结构：支撑 5000 亿美元 Nvidia 芯片融资计划</h3>
+            <p class="card-body">据报道，Apollo 与 Goldman Sachs 正讨论设计一种新型融资结构，帮助 AI 企业、neocloud 等购买 Nvidia AI 芯片。此前 Nvidia 与六家华尔街机构宣布了一项筹集 5000 亿美元融资的框架，Nvidia 在客户违约时可能承担最高 25% 的损失。若相关协议落地，将进一步承接这一框架。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 若新型结构落地，Nvidia 可借助华尔街资本扩大芯片需求，并把部分信用风险纳入融资体系；交易目前仍处于洽谈阶段，结构与最终规模尚未确定。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/articles/apollo-goldman-craft-novel-structure-make-500-billion-nvidia-chip-plan-work" target="_blank">The Information</a></div>
+        </article>
+        </section>
+        <section class="sec" id="s-初创and融资">
+            <h2 class="sec-h">初创&融资</h2>
+        <article class="card" id="c-初创and融资-0">
+            <h3 class="card-h">合肥景芯集成电路获数亿元天使投资：布局 2.5D/3D 异构集成工艺</h3>
+            <p class="card-body">合肥景芯集成电路成立于 2026 年，主营半导体高端异构集成相关业务，围绕算力与光电互联方向研发异构集成平台及产业化能力。公司核心布局聚焦 2.5D/3D 高端异构集成工艺及周边元器件需求，涉及硅电容、硅中介层和混合键合等工艺。公司成立初期获得数亿元天使投资，投资方包括晶合集成与合肥国投。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 该笔早期融资为异构集成平台从工艺研发走向产业化提供资金支持，其业务方向与 AI 算力芯片所需的先进封装和光电互联需求直接相关。</div>
+            <div class="card-src"><a href="https://www.itjuzi.com/investevent/14710103" target="_blank">IT桔子</a></div>
+        </article>
+        <article class="card" id="c-初创and融资-1">
+            <h3 class="card-h">Monarch Quantum 获 4000 万美元战略投资：Quantinuum 加码量子光源引擎</h3>
+            <p class="card-body">Monarch Quantum 成立于 2026 年，总部位于美国圣地亚哥，专注为量子计算、量子传感和量子网络开发“量子光源引擎”。公司日前获得量子计算公司 Quantinuum 的 4000 万美元战略投资。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 这笔战略投资由量子计算企业直接投入，显示 Quantinuum 正通过量子光源引擎环节强化自身技术布局，也为 Monarch Quantum 推进产品开发和产业化提供资金支持。</div>
+            <div class="card-src"><a href="https://www.itjuzi.com/investevent/14710100" target="_blank">IT桔子</a></div>
+        </article>
+        <article class="card" id="c-初创and融资-2">
+            <h3 class="card-h">多智能体协作平台 All Purpose 获 1.8 亿美元战略投资：NEA 恩颐投资领投</h3>
+            <p class="card-body">All Purpose 获得 1.8 亿美元战略投资，由 NEA 恩颐投资（New Enterprise Associates）领投，Menlo Ventures、First Round Capital、红杉资本等机构参投。All Purpose 定位为安全可控的多智能体 AI 协作平台，其自适应配置编排层会按任务分配不同角色的智能体，并选择适配的模型、工具、记忆方案和人类介入规则。平台主要面向对可控性与审计能力要求较高的大型企业和政府客户。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 这笔大额战略投资表明，企业级多智能体平台的竞争焦点正从单体模型能力转向模型可替换、协作可控与审计治理。</div>
+            <div class="card-src"><a href="https://www.itjuzi.com/investevent/14710097" target="_blank">IT桔子</a></div>
+        </article>
+        <article class="card" id="c-初创and融资-3">
+            <h3 class="card-h">报道称 <span class="ent">OpenAI</span> 高管曾讨论春季 IPO，最早 2 月底公开申报材料</h3>
+            <p class="card-body">报道称，部分 <span class="ent">OpenAI</span> 高管曾讨论最早在 2 月底公开 IPO 申报材料，并可能在春季推进上市。相关计划仍处于变动中，<span class="ent">OpenAI</span> 正在评估不同的上市方案与时间安排。报道指出，发行计划可能随宏观经济环境尤其是股票市场状况迅速调整。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 若计划落地，<span class="ent">OpenAI</span> 将首次把通用 AI 公司的一级市场估值与公开市场定价机制直接连接起来，但目前时间和方案均未确定。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/articles/openai-executives-discussed-springtime-ipo" target="_blank">The Information</a></div>
+        </article>
+        <article class="card" id="c-初创and融资-4">
+            <h3 class="card-h">数据平台 Databricks 完成 40 亿美元融资：估值 2360 亿美元，年化收入突破 80 亿美元</h3>
+            <p class="card-body">Databricks 宣布完成 40 亿美元融资，投后估值达到 2360 亿美元，比 7 月融资时的水平高出 24%。公司表示，其年化收入规模已突破 80 亿美元。Databricks 提供用于存储、组织和分析企业数据的软件，此轮融资进一步推迟了其上市计划。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 2360 亿美元估值与超过 80 亿美元的年化收入规模显示，数据基础设施企业仍能获得大额资本支持，同时具备推迟上市的资金缓冲。</div>
+            <div class="card-src"><a href="https://www.theinformation.com/briefings/databricks-valued-236-billion-passes-8-billion-revenue-pace" target="_blank">The Information</a></div>
+        </article>
+        <article class="card" id="c-初创and融资-5">
+            <h3 class="card-h">云基础设施变更仿真平台 Stag 获 1020 万美元种子轮：部署前推演连锁风险</h3>
+            <p class="card-body">Stag 是一家面向 SRE、平台工程团队与 AI 编码智能体的云基础设施变更仿真平台，通过只读扫描持续构建云环境的实时因果依赖模型。该平台会在变更部署前仿真配置与代码变更对服务、权限、网络和负载的传导影响，并可嵌入开发流水线、命令行及 AI 编码链路，输出风险范围和优化指引。Stag 近日完成 1020 万美元种子轮融资，由 Costanoa Venture Capital 领投，The CEOs’ Fund、Aviso Ventures、Lockstep 与 Spitfire Ventures 参投。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> Stag 将基础设施变更验证前移，并通过因果依赖仿真处理常规测试容易遗漏的连锁故障与权限风险；随着 AI 编码智能体扩大自动变更规模，这类仿真与治理工具可能成为发布链路中的基础设施层。</div>
+            <div class="card-src"><a href="https://www.itjuzi.com/investevent/14710101" target="_blank">IT桔子</a></div>
+        </article>
+        </section>
+        <section class="sec" id="s-研究关注">
+            <h2 class="sec-h">研究关注</h2>
+        <article class="card" id="c-研究关注-0">
+            <h3 class="card-h">IQP 量子生成模型实现经典采样：千比特电路匹配训练精度</h3>
+            <p class="card-body">论文提出一种面向瞬时量子多项式（IQP）电路的闭式经典采样器，可在没有数据或额外训练的情况下，仅读取训练所得参数完成采样。对于一至二体门电路，该方法匹配所有奇偶矩至 4∑θ²ij；在密集耦合按 n 的负二分之一次方缩放时，核差异以 n 的负二次方衰减。论文在四个公开的 484 至 1000 比特模型上测试，MMD² 介于 10⁻⁷ 与 4×10⁻⁶ 之间，但全局奇偶仍可区分经典采样结果与原电路。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 该结果说明部分经典训练的 IQP 生成模型可在不部署量子硬件的情况下保留训练分布，为量子生成模型的经典基线评估提供了更清晰边界。</div>
+            <div class="card-src"><a href="https://arxiv.org/abs/2612.25784v1" target="_blank">arXiv cs.LG</a></div>
+        </article>
+        <article class="card" id="c-研究关注-1">
+            <h3 class="card-h">ResLorB：用非线性低秩分支实现神经元级交互，9B 模型训练损失降低 0.011</h3>
+            <p class="card-body">论文提出 ResLorB，在每个 Transformer 模块输入处加入轻量级非线性低秩变换，以支持可学习的神经元级交互。该方法与 mHC 等现有多状态架构兼容，并可将低秩分支作为额外可交互状态。在最高 9B 参数的 <span class="ent">DeepSeek</span>-V3 风格模型上，ResLorB 相较强基线将训练语言建模损失绝对降低 0.011，下游平均表现提升 2%，仅增加约 1% 参数和较小延迟。在 3B 规模模型上，其下游平均表现约提升 1%。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> ResLorB 以较小参数和计算开销补充了整层残差连接机制，并在单状态与多状态架构上均显示增益，适合作为现有 Transformer 训练栈的低侵入改造方案。</div>
+            <div class="card-src"><a href="https://arxiv.org/abs/2612.25762v1" target="_blank">arXiv cs.LG</a></div>
+        </article>
+        <article class="card" id="c-研究关注-2">
+            <h3 class="card-h">360°-JEPA：以潜在预测学习全景几何，旋转后语义保留提升一倍以上</h3>
+            <p class="card-body">论文提出 360°-JEPA，在不修改预训练视觉编码器的情况下，通过沿对齐物理光线预测动量教师表示，使模型学习 360 度全景几何。该方法处理 8.5 万张全景图仅需 1.5 个 GPU 小时，且不增加部署推理成本；在 DINOv3-L 上，极区语义保留提升一倍以上，深度准确度提高超过 10 分。该方法在 16 个不同预训练主干中的 15 个上改善旋转分割，并随六种 DINOv3 模型规模从 2100 万至 67 亿参数扩展而持续提升，在最大规模上达到 54.98 的直立 mIoU 和 54.49 的旋转 mIoU。论文还发布 360RepBench，以 14 项感知、几何和修复任务评估冻结表示。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 该方法把全景几何学习转化为对齐光线上的潜在预测，无需任务先验或定制架构便能改善多种编码器的旋转鲁棒性，训练成本低且不增加部署开销是主要实用优势。</div>
+            <div class="card-src"><a href="https://huggingface.co/papers/2612.22573" target="_blank">HuggingFace Daily Papers</a></div>
+        </article>
+        <article class="card" id="c-研究关注-3">
+            <h3 class="card-h">JiT-World：按需生成世界区域，让视频模型与编码智能体协同构建持续演化场景</h3>
+            <p class="card-body">论文提出 JiT-World，通过二维框连接编码智能体与流式视频模型。编码智能体按需创建三维框及 NPC 程序，世界引擎执行这些对象并将其投影到用户摄像头的二维画面，视频模型结合二维框和按相机位姿检索的历史片段生成视频。实验显示，该系统可在持续可探索的世界中统一按需构建、用户与 NPC 持久交互以及视野外动态，并可通过野外视频中的二维框跟踪学习，避免昂贵的三维标注和场景重建。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> JiT-World 将实时世界构建交给编码智能体、将视觉呈现交给视频模型，降低了对完整三维场景资产和实时物理仿真的依赖；其关键价值在于把交互式世界从预先制作的静态内容转为随用户行为持续扩展的系统。</div>
+            <div class="card-src"><a href="https://huggingface.co/papers/2612.22951" target="_blank">HuggingFace Daily Papers</a></div>
+        </article>
+        <article class="card" id="c-研究关注-4">
+            <h3 class="card-h">Embodied-SafeWorld：以 21.6K 危险与安全任务评测具身智能体的人类中心安全</h3>
+            <p class="card-body">论文提出 Embodied-SafeWorld，用于评测机器人行为是否会对人类及其他利益相关者造成现实危害。团队构建了包含 9 类风险和 6 个任务维度的 ESW-Vista 与 ESW-Arena，共覆盖 21.6K 对危险与安全任务，并加入依据目标模型反馈和累积经验持续演化的红队模块。对 4 个模型家族的 23 个模型进行评测后，结果显示这些模型普遍存在人类中心安全缺陷。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> 该基准把具身智能安全从机器人运动约束扩展到任务与环境共同决定的人本风险，有助于识别能够满足物理约束却仍可能伤害人类的系统，但广泛的模型缺陷也说明该能力尚未成为通用能力。</div>
+            <div class="card-src"><a href="https://huggingface.co/papers/2612.21936" target="_blank">HuggingFace Daily Papers</a></div>
+        </article>
+        <article class="card" id="c-研究关注-5">
+            <h3 class="card-h">Overtone：冻结自回归基座并添加不足 0.3% 参数，<span class="ent">Qwen</span>4 解码提速至 2.0 倍</h3>
+            <p class="card-body">论文提出 Overtone，通过全深度双向适配器与轻量循环采样器，在冻结自回归父模型上构建块扩散候选流，新增参数低于 0.3%。父模型负责验证每个草拟词元，并同时充当教师，使训练仅需提示词且可在数小时内完成。实验显示，Overtone 在 <span class="ent">Qwen</span>3.6 上仍落后于自回归解码，而在 <span class="ent">Qwen</span>4 上达到 2.0 倍解码速度，端到端速度提升 1.1 至 1.9 倍，并可迁移至视觉和 4-bit 量化而无需重新训练。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> Overtone 将块扩散能力与自回归基座解耦，避免每次更换基座都重写全权重扩散系统，并在多个 35B 基座上揭示训练主要换取每轮词元数、基座决定盈亏平衡价格的规律；其优势对基座条件明显，尚未形成跨模型的稳定提速结论。</div>
+            <div class="card-src"><a href="https://arxiv.org/abs/2612.25785v1" target="_blank">arXiv cs.LG</a></div>
+        </article>
+        <article class="card" id="c-研究关注-6">
+            <h3 class="card-h">Prune to Fuse：把多传感器融合改为全局词元裁剪，匹配预算下准确率最高提升 2.66 点</h3>
+            <p class="card-body">论文提出 Prune to Fuse，将多传感器视觉语言模型的融合建模为共享预算下的词元裁剪问题。方法先通过跨模态交互交换线索，再按问题相关性和视觉质量对不同传感器、不同位置的词元进行全局选择，以减少跨传感器冗余。团队同时构建 SensorVQA，提供 RGB-热成像与 RGB-深度数据集，并由 GPT-6 Astra 生成问答对后交由人工核验。实验显示，在相同词元预算下，P2F 的平均准确率最高提升 2.66 个百分点；使用 <span class="ent">Qwen</span>2.5-VL-3B 和 48 个视觉词元时，在 RGB-热成像问答上仍领先参考方案。</p>
+            <div class="card-note"><span class="note-label">Insight by AI</span> P2F 不再为每个位置固定分配两种传感器，而是依据问题动态分配全局预算，更适合处理一个传感器信息不足或两个传感器同时有效的场景；其增益在低预算下仍保持，但目前验证集中于特定传感器组合与视觉语言模型。</div>
+            <div class="card-src"><a href="https://arxiv.org/abs/2612.25768v1" target="_blank">arXiv cs.CL</a></div>
+        </article>
+        </section>
+            </div>
+        </div>
+
+        <!-- Bottom: independent of layout -->
+        <div class="bottom">
+            <div class="issue-nav">
+                <a href="daily-ai-news-2026-12-16.html" class="issue-prev">&larr; 上一期</a><span></span>
+            </div>
+            <div class="footer">
+                <span class="footer-copy">&copy; 2026 &middot; AI Daily News by Link-X Capital</span>
+                <a href="#" class="footer-top">Back to top &uarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll spy -->
+    <script>
+    (function() {
+        const cards = document.querySelectorAll('.card[id]');
+        const navs = document.querySelectorAll('.nav-item[href^="#c-"]');
+        if (!cards.length || !navs.length) return;
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    navs.forEach(n => n.classList.remove('active'));
+                    const hit = document.querySelector('.nav-item[href="#' + e.target.id + '"]');
+                    if (hit) hit.classList.add('active');
+                }
+            });
+        }, { rootMargin: '-80px 0px -65% 0px' });
+        cards.forEach(c => obs.observe(c));
+    })();
+
+    // Search — real-time, fetches HTML pages in browser
+    (function() {
+        const input = document.getElementById('search');
+        const dropdown = document.getElementById('search-dropdown');
+        if (!input || !dropdown) return;
+
+        const cards = document.querySelectorAll('.card');
+        const sections = document.querySelectorAll('.sec[id]');
+        const details = document.querySelectorAll('.nav-details');
+
+        let searchData = [];
+        let totalFiles = 0, loadedCount = 0, started = false;
+
+        function stripTag(s) { return s.replace(/<[^>]+>/g, ''); }
+
+        function parseHtml(html, url) {
+            const dm = url.match(/(\d{4})-(\d{2})-(\d{2})/);
+            const date = dm ? dm[2] + '-' + dm[3] : '';
+            let articles = [], currentCat = '';
+            const parts = html.split(/<h2 class="sec-h"[^>]*>(.*?)<\/h2>/);
+            for (let i = 0; i < parts.length; i++) {
+                if (i % 2 === 1) currentCat = stripTag(parts[i]).trim();
+                else if (i > 0 && currentCat) {
+                    const tRe = /<h3 class="card-h"[^>]*>(.*?)<\/h3>/g, bRe = /<p class="card-body">(.*?)<\/p>/g;
+                    const ts = [], bs = [];
+                    let m;
+                    while ((m = tRe.exec(parts[i])) !== null) ts.push(m[1]);
+                    while ((m = bRe.exec(parts[i])) !== null) bs.push(m[1]);
+                    for (let j = 0; j < ts.length; j++) {
+                        const t = stripTag(ts[j]).trim();
+                        const b = j < bs.length ? stripTag(bs[j]).trim().slice(0, 120) : '';
+                        if (t) articles.push({ d: date, t, b, c: currentCat, f: url });
+                    }
+                }
+            }
+            return articles;
+        }
+
+        function startLoad() {
+            if (started) return;
+            started = true;
+            // Fetch index.html to get the file list
+            fetch('index.html').then(r => r.text()).then(html => {
+                const re = /href="(daily-ai-news-20\d{2}-[^"]+\.html)"/g;
+                const files = []; let m;
+                while ((m = re.exec(html)) !== null) files.push(m[1]);
+                totalFiles = files.length;
+                files.forEach(url => {
+                    fetch(url).then(r => r.text()).then(h => {
+                        searchData = searchData.concat(parseHtml(h, url));
+                        loadedCount++;
+                    }).catch(() => { loadedCount++; });
+                });
+            }).catch(() => {});
+        }
+
+        input.addEventListener('focus', startLoad);
+
+        input.addEventListener('input', function() {
+            const q = this.value.toLowerCase().trim();
+
+            if (!q) {
+                cards.forEach(c => c.style.display = '');
+                sections.forEach(s => s.style.display = '');
+                details.forEach(d => d.style.display = '');
+                dropdown.classList.remove('active');
+                return;
+            }
+
+            // In-page filter
+            cards.forEach(card => {
+                card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+            sections.forEach(sec => {
+                const vis = sec.querySelectorAll('.card:not([style*="none"])');
+                sec.style.display = vis.length ? '' : 'none';
+            });
+            details.forEach(det => {
+                const link = det.querySelector('.nav-item');
+                if (!link) return;
+                const sec = document.querySelector(link.getAttribute('href'));
+                det.style.display = (sec && sec.style.display !== 'none') ? '' : 'none';
+            });
+
+            // Cross-archive dropdown
+            if (!searchData.length) {
+                if (started) {
+                    dropdown.innerHTML = '<div class="search-empty">正在加载 (' + loadedCount + '/' + totalFiles + ')...</div>';
+                    dropdown.classList.add('active');
+                }
+                return;
+            }
+            const results = searchData.filter(item =>
+                item.t.toLowerCase().includes(q) || item.b.toLowerCase().includes(q)
+            ).slice(0, 15);
+
+            if (!results.length) {
+                dropdown.innerHTML = '<div class="search-empty">无匹配结果</div>';
+            } else {
+                dropdown.innerHTML = results.map(r =>
+                    '<a href="' + r.f + '" class="search-result">' +
+                    '<span class="search-result-date">' + r.d + '</span>' +
+                    '<span class="search-result-title">' + r.t + '</span>' +
+                    '<span class="search-result-cat">' + r.c + '</span>' +
+                    '</a>'
+                ).join('');
+            }
+            dropdown.classList.add('active');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.topbar-search') && !e.target.closest('.search-dropdown')) {
+                dropdown.classList.remove('active');
+            }
+        });
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { dropdown.classList.remove('active'); input.blur(); }
+        });
+    })();
+
+    // Diamond-frame particle network with ripple energy
+    (function() {
+        const canvas = document.getElementById('particle-bg');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const rgb = isDark ? '184,124,196' : '102,8,116';
+
+        let W, H;
+        const MAX_D = 160, RIPPLE_SPEED = 80, RIPPLE_LIFE = 3.5;
+        let nodes = [], ripples = [];
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            // Diamond frame distribution
+            const cx = W / 2, cy = H / 2;
+            const dw = W * 0.42, dh = H * 0.42;
+            const dEdges = [
+                [cx, cy - dh, cx + dw, cy],
+                [cx + dw, cy, cx, cy + dh],
+                [cx, cy + dh, cx - dw, cy],
+                [cx - dw, cy, cx, cy - dh]
+            ];
+            const count = Math.max(20, Math.round(50 * (W * H) / (1600 * 900)));
+            nodes = [];
+            for (let i = 0; i < count; i++) {
+                let x, y;
+                if (Math.random() < 0.80) {
+                    const ei = Math.random() * 4 | 0;
+                    const t = Math.random();
+                    const e = dEdges[ei];
+                    x = e[0] + (e[2] - e[0]) * t + (Math.random() - 0.5) * 20;
+                    y = e[1] + (e[3] - e[1]) * t + (Math.random() - 0.5) * 20;
+                } else {
+                    x = Math.random() * W;
+                    y = Math.random() * H;
+                }
+                nodes.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.20,
+                    r: 1.2 + Math.random() * 1.8,
+                    energy: 0
+                });
+            }
+            ripples = [];
+        }
+
+        let t0 = performance.now(), lastF = 0, fc = 0;
+
+        function loop(now) {
+            requestAnimationFrame(loop);
+            if (now - lastF < 16.67) return;
+            lastF = now;
+            const t = (now - t0) / 1000;
+            fc++;
+
+            // Spawn ripple every ~2s
+            if (fc % 120 === 0 && nodes.length) {
+                const s = nodes[Math.random() * nodes.length | 0];
+                ripples.push({ x: s.x, y: s.y, born: t });
+            }
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                if (t - ripples[i].born > RIPPLE_LIFE) ripples.splice(i, 1);
+            }
+
+            // Move & energy
+            for (const n of nodes) {
+                n.x += n.vx; n.y += n.vy;
+                if (n.x < 0 || n.x > W) n.vx *= -1;
+                if (n.y < 0 || n.y > H) n.vy *= -1;
+                n.energy *= 0.94;
+                for (const r of ripples) {
+                    const dx = n.x - r.x, dy = n.y - r.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    const ringR = RIPPLE_SPEED * (t - r.born);
+                    if (Math.abs(dist - ringR) < 18) n.energy = Math.min(1, n.energy + 0.5);
+                }
+            }
+
+            ctx.clearRect(0, 0, W, H);
+
+            // Ripple rings
+            for (const r of ripples) {
+                const age = t - r.born;
+                const radius = RIPPLE_SPEED * age;
+                const alpha = 0.12 * Math.max(0, 1 - age / RIPPLE_LIFE);
+                ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Connections
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const a = nodes[i], b = nodes[j];
+                    const dx = a.x - b.x, dy = a.y - b.y;
+                    const d = Math.sqrt(dx*dx + dy*dy);
+                    if (d > MAX_D) continue;
+                    const distA = 1 - d / MAX_D;
+                    const maxE = Math.max(a.energy, b.energy);
+                    const alpha = distA * (0.08 + 0.22 * maxE);
+                    ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
+                    ctx.lineWidth = 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+            }
+
+            // Nodes (dots)
+            for (const n of nodes) {
+                const alpha = 0.22 + 0.40 * n.energy;
+                const r = n.r + n.energy * 1.5;
+                ctx.fillStyle = 'rgba(' + rgb + ',' + alpha + ')';
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+        requestAnimationFrame(loop);
+    })();
+    </script>
+</body>
+</html>
